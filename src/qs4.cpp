@@ -1,3 +1,4 @@
+#include "common.h"
 #include <iostream>
 #include <vector>
 #include <algorithm>  // Sử dụng swap và kiểm thử bằng sort
@@ -11,7 +12,7 @@ int partitionQS4(vector<int>& a, int left, int right) {
     int mid = left + (right - left) / 2;
 
     // Bước 2: Đưa phần tử giữa về cuối mảng
-    swap(a[mid], a[right]);
+    SWAP(a[mid], a[right]);
 
     // Bước 3: Lấy giá trị pivot sau khi hoán đổi
     int pivot = a[right];
@@ -20,20 +21,21 @@ int partitionQS4(vector<int>& a, int left, int right) {
     int i = left - 1;
 
     for (int j = left; j < right; j++) {
-        if (a[j] <= pivot) {
+        if (LE(a[j], pivot)) {
             i++;
-            swap(a[i], a[j]);
+            SWAP(a[i], a[j]);
         }
     }
 
     // Bước 5: Đưa pivot về đúng vị trí
-    swap(a[i + 1], a[right]);
+    SWAP(a[i + 1], a[right]);
 
     // Trả về chỉ số của pivot
     return i + 1;
 }
 
 void quickSortQS4(vector<int>& a, int left, int right) {
+    Scope scope;
 
     // Bước 1: Điều kiện dừng
     if (left >= right) {
@@ -68,6 +70,11 @@ bool testQS4(const vector<int>& data) {
     return a == b;
 }
 
+void sort_QS4(vector<int>& a, unsigned /*seed*/) {
+    quickSortQS4(a, 0, last_index(a));
+}
+
+#ifdef QUICKSORT_STANDALONE_TEST
 int main() {
 
     // Danh sách các mảng cần kiểm thử
@@ -96,3 +103,4 @@ int main() {
     // Kết thúc chương trình kiểm thử
     return 0;
 }
+#endif

@@ -1,3 +1,4 @@
+#include "common.h"
 #include <iostream>   
 #include <vector>     
 #include <algorithm>  // Sử dụng swap và kiểm thử bằng sort
@@ -11,13 +12,13 @@ int partition(vector<int>& a, int left, int right) {
     int i = left - 1;  // Ranh giới cuối vùng chứa các phần tử <= pivot; ban đầu vùng này rỗng.
 
     for (int j = left; j < right; j++) {
-        if (a[j] <= pivot) { // Đưa các phần tử nhỏ hơn hoặc bằng pivot vào vùng bên trái.
+        if (LE(a[j], pivot)) { // Đưa các phần tử nhỏ hơn hoặc bằng pivot vào vùng bên trái.
             i++;
-            swap(a[i], a[j]);  // Đưa phần tử <= pivot vào vùng bên trái.
+            SWAP(a[i], a[j]);  // Đưa phần tử <= pivot vào vùng bên trái.
         }
     }
 
-    swap(a[i + 1], a[right]);  // Đặt pivot vào vị trí đúng
+    SWAP(a[i + 1], a[right]);  // Đặt pivot vào vị trí đúng
     return i + 1;  // Trả về chỉ số của pivot
 }
 
@@ -25,6 +26,7 @@ int partition(vector<int>& a, int left, int right) {
 // QS1 gốc: đệ quy cả hai nhánh, có theo dõi độ sâu.
 void quickSort(vector<int>& a, int left, int right,
                int depth, int& maxDepth) {
+    Scope scope;
 
     // Ghi nhận cả những lời gọi vào đoạn rỗng hoặc một phần tử.
     maxDepth = max(maxDepth, depth);
@@ -46,6 +48,7 @@ void quickSort(vector<int>& a, int left, int right,
 
 // depth là tầng hiện tại; maxDepth lưu tầng lớn nhất của lượt sắp xếp.
 void quickSortSmallFirst(vector<int>& a, int left, int right,int depth, int& maxDepth) {
+    Scope scope;
 // Ghi nhận độ sâu ngay khi hàm được gọi, kể cả đoạn rỗng hoặc một phần tử.
     maxDepth = max(maxDepth, depth);
     // Chỉ phân hoạch khi đoạn đang xét có ít nhất 2 phần tử.
@@ -111,6 +114,12 @@ bool testQuickSortSmallFirst(const vector<int>& data) {
     return a == expected && b == expected;
 }
 
+void sort_QS1(vector<int>& a, unsigned /*seed*/) {
+    int maxDepth = 0;
+    quickSort(a, 0, last_index(a), 1, maxDepth);
+}
+
+#ifdef QUICKSORT_STANDALONE_TEST
 int main() {
 
     // Danh sách các mảng cần kiểm thử
@@ -149,3 +158,4 @@ int main() {
     // Kết thúc chương trình kiểm thử
     return 0;
 }
+#endif

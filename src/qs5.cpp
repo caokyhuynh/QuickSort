@@ -1,3 +1,4 @@
+#include "common.h"
 #include <iostream>
 #include <vector>
 #include <algorithm>
@@ -19,21 +20,22 @@ int partitionQS5(vector<int>& a, int left, int right) {
         // Bước 3: Dùng do...while để di chuyển i
         do {
             i++;
-        } while (a[i] < pivot);
+        } while (LT(a[i], pivot));
         // Bước 4: Dùng do...while để di chuyển j
         do {
             j--;
-        } while (a[j] > pivot);
+        } while (GT(a[j], pivot));
         // Bước 5: Kiểm tra điều kiện kết thúc
         if (i >= j) {
             return j;
         }
         // Bước 6: Hoán đổi hai phần tử
-        swap(a[i], a[j]);
+        SWAP(a[i], a[j]);
     }
 }
 // Sắp xếp QuickSort bằng phân hoạch Hoare
 void quickSortQS5(vector<int>& a, int left, int right) {
+    Scope scope;
 
     // Bước 1: Kiểm tra điều kiện dừng
     if (left >= right) {
@@ -67,6 +69,11 @@ bool testQS5(const vector<int>& data) {
     return a == b;
 }
 
+void sort_QS5(vector<int>& a, unsigned /*seed*/) {
+    quickSortQS5(a, 0, last_index(a));
+}
+
+#ifdef QUICKSORT_STANDALONE_TEST
 int main() {
 
     // Danh sách các mảng cần kiểm thử
@@ -95,3 +102,4 @@ int main() {
     // Kết thúc chương trình kiểm thử
     return 0;
 }
+#endif
