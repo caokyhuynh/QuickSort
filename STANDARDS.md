@@ -33,7 +33,7 @@ Trục chốt (QS1 đến QS3) cùng dùng phân hoạch Lomuto. Trục phân ho
 | ID | Tên | Chốt | Phân hoạch | Phụ trách |
 |---|---|---|---|---|
 | QS1 | Chốt cố định | `a[hi]` | Lomuto | TV1 |
-| QS2 | Chốt ngẫu nhiên | `lo + rng() % (hi-lo+1)` | Lomuto | TV2 |
+| QS2 | Chốt ngẫu nhiên | `std::uniform_int_distribution<int>(lo, hi)(rng)` | Lomuto | TV2 |
 | QS3 | Median-of-three | trung vị của `a[lo]`, `a[mid]`, `a[hi]` | Lomuto | TV2 |
 | QS4 | Phân hoạch Lomuto | `a[(lo+hi)/2]` | Lomuto (hoán chốt về cuối) | TV1 |
 | QS5 | Phân hoạch Hoare | `a[(lo+hi)/2]` | Hoare, đệ quy `(lo,j)` và `(j+1,hi)` | TV1 |
@@ -78,7 +78,8 @@ Result run(const std::string& algo_id, std::vector<int> a, unsigned seed);
   - `reversed`: sinh như random rồi sắp xếp giảm dần.
   - `dup`: chỉ 10 giá trị phân biệt (0 đến 9).
 - **5 lần chạy** mỗi cấu hình (rep = 0..4). Seed dữ liệu = `(loại+1)*1000003 + n*31 + rep`. Seed chốt của QS2 = `rep`.
-- **Bộ sinh số:** `std::mt19937` và `rng() % M`. **Không** dùng `std::uniform_int_distribution` vì mỗi trình biên dịch cài khác nhau, ba máy sẽ ra dữ liệu khác nhau. Chốt của QS2 cũng dùng `lo + rng() % (hi - lo + 1)`.
+- **Sinh dữ liệu:** `std::mt19937` và `rng() % M` trong `gen_data.cpp` để tái tạo bộ dữ liệu chung.
+- **Chọn chốt QS2:** dùng `std::uniform_int_distribution<int>(lo, hi)` với `std::mt19937` gieo bằng seed = rep theo yêu cầu TV2 được xác nhận ngày 10/12/2026. Các lượt đếm và đo thời gian khởi tạo lại cùng seed. Chuỗi chỉ số chọn chốt có thể khác giữa các thư viện chuẩn C++, vì vậy ghi rõ môi trường khi đối chiếu số phép toán của QS2.
 - **Tên file:** `data/<loai>_<n>_<rep>.txt`. Dòng 1 là n, dòng 2 là n số cách nhau bởi dấu cách.
 - Chạy: `./gen_data data` (đủ bộ, 160 file, khoảng 39 MB) hoặc `./gen_data data_nho 4000` (chỉ cỡ ≤ 4000, để test nhanh).
 - Ngăn xếp: QS1 trên sorted/reversed có độ sâu đệ quy bằng n. Chạy với `ulimit -s unlimited` (Linux/WSL) hoặc trong luồng có stack lớn. Nếu vẫn tràn, ghi "N/A (stack overflow)" và đưa vào biện luận.

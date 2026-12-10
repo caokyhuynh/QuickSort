@@ -50,6 +50,10 @@ int main() {
                 for (auto& value : values) value = static_cast<int>(rng() % 101) - 50;
                 require(run(id, values, test % 5).ok, id + " sai test ngau nhien");
             }
+            for (int size : {0, 1, 2, 3, 10, 50, 1000}) {
+                require(run(id, std::vector<int>(size, 7), 0).ok,
+                        id + " sai mang toan phan tu bang nhau");
+            }
             // Dùng trực tiếp dữ liệu nhóm đã cung cấp, đủ bốn loại.
             for (const std::string type : {"random", "sorted", "reversed", "dup"}) {
                 std::ifstream file("data_test/" + type + "_1000_0.txt");
@@ -59,7 +63,7 @@ int main() {
                 for (auto& value : values) require(static_cast<bool>(file >> value), "Thieu phan tu");
                 require(run(id, values, 0).ok, id + " sai du lieu " + type);
             }
-            std::cout << id << ": PASS 1000 random, 9 edge, 4 dataset cases\n";
+            std::cout << id << ": PASS 1000 random, 9 edge, 7 all-equal, 4 dataset cases\n";
         }
 
         const auto qs1 = run("QS1", {1, 2, 3, 4, 5}, 0);
@@ -75,6 +79,18 @@ int main() {
         require(first.cmp == second.cmp && first.assign == second.assign &&
                 first.calls == second.calls && first.max_depth == second.max_depth,
                 "QS2 khong tai lap cung seed");
+
+        // Với [1,2], chốt tại 0 gây 2 swap, chốt tại 1 gây 3 swap.
+        // Đối chiếu trực tiếp với cách chọn chốt được yêu cầu trong sheet.
+        for (unsigned seed = 0; seed < 10; ++seed) {
+            std::mt19937 rng(seed);
+            std::uniform_int_distribution<int> distribution(0, 1);
+            const int chosen = distribution(rng);
+            const auto result = run("QS2", {1, 2}, seed);
+            const long long expected_assign = chosen == 0 ? 6 : 9;
+            require(result.assign == expected_assign && result.cmp == 1 && result.calls == 3,
+                    "QS2 khong chon chot theo uniform_int_distribution");
+        }
 
         for (int size : {2, 4000, 4001}) {
             std::vector<int> values(size, 1);

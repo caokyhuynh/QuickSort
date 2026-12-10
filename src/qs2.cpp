@@ -3,7 +3,9 @@
 
 namespace {
 int partition_random(std::vector<int>& a, int lo, int hi, std::mt19937& rng) {
-    const int chosen = lo + static_cast<int>(rng() % (hi - lo + 1));
+    // Theo yêu cầu TV2, chọn đều một chỉ số trong đoạn [lo, hi].
+    std::uniform_int_distribution<int> distribution(lo, hi);
+    const int chosen = distribution(rng);
     SWAP(a[chosen], a[hi]);
     const int pivot = a[hi];
     int boundary = lo - 1;

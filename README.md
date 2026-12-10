@@ -72,9 +72,16 @@ bổ sung khai báo và mục tương ứng trong bảng thuật toán của `co
   lời gọi gốc bằng 1. So sánh chỉ số và gán biến điều khiển không được đếm.
 - `SWAP` tính 3 phép gán, kể cả đổi một ô với chính nó. `SET` tính 1 phép gán.
   QS3 tính cả so sánh chọn trung vị. QS6 tính cả hai so sánh khi thực hiện.
-- QS2 tạo lại `mt19937` theo seed mỗi lần gọi, chọn chốt bằng phép chia dư
-  theo `STANDARDS.md`. Mỗi thread có bộ đếm riêng, mỗi lần `run` tự khôi phục
+- QS2 tạo lại `mt19937` theo seed = rep mỗi lần gọi, chọn chốt bằng
+  `std::uniform_int_distribution<int>(lo, hi)` theo yêu cầu TV2 đã xác nhận.
+  Mỗi thread có bộ đếm riêng, mỗi lần `run` tự khôi phục
   trạng thái trước đó, kể cả khi thuật toán ném ngoại lệ.
+
+Ba phần TV2 được triển khai trong `common.h` (bộ đo), `qs2.cpp` và `qs3.cpp`
+(chốt ngẫu nhiên và trung vị ba phần tử), `qs6.cpp` (phân hoạch ba nhánh).
+Bộ đếm sử dụng biến toàn cục `measurement::counters` với lưu trữ riêng theo
+thread. Phiên bản này dùng cờ bật/tắt lúc chạy. `template<bool COUNT>` là
+phương án tối ưu bổ sung được nêu trong yêu cầu.
 
 Các thuật toán chính giữ đệ quy cả hai nhánh theo quy chuẩn. Dữ liệu lớn gây
 phân hoạch lệch, đặc biệt QS1 trên sorted/reversed và Lomuto trên các giá trị
