@@ -22,14 +22,9 @@ int partition(vector<int>& a, int left, int right) {
     return i + 1;  // Trả về chỉ số của pivot
 }
 
-// Sắp xếp đoạn mảng từ left đến right bằng QuickSort
-// QS1 gốc: đệ quy cả hai nhánh, có theo dõi độ sâu.
-void quickSort(vector<int>& a, int left, int right,
-               int depth, int& maxDepth) {
+// QS1 gốc: đệ quy cả hai nhánh. Scope tự đếm calls/max_depth.
+void quickSort(vector<int>& a, int left, int right) {
     Scope scope;
-
-    // Ghi nhận cả những lời gọi vào đoạn rỗng hoặc một phần tử.
-    maxDepth = max(maxDepth, depth);
 
     // Dừng khi đoạn đang xét có không quá một phần tử.
     if (left >= right) {
@@ -40,17 +35,16 @@ void quickSort(vector<int>& a, int left, int right,
     int pivotIndex = partition(a, left, right);
 
     // Gọi đệ quy nhánh trái ở tầng sâu hơn một đơn vị.
-    quickSort(a, left, pivotIndex - 1, depth + 1, maxDepth);
+    quickSort(a, left, pivotIndex - 1);
 
     // Gọi đệ quy nhánh phải ở tầng sâu hơn một đơn vị.
-    quickSort(a, pivotIndex + 1, right, depth + 1, maxDepth);
+    quickSort(a, pivotIndex + 1, right);
 }
 
-// depth là tầng hiện tại; maxDepth lưu tầng lớn nhất của lượt sắp xếp.
-void quickSortSmallFirst(vector<int>& a, int left, int right,int depth, int& maxDepth) {
+// Bản mở rộng: gọi đệ quy cho nhánh nhỏ, lặp trên nhánh lớn.
+// Scope theo dõi độ sâu tại mỗi lời gọi; vòng while không tạo tầng mới.
+void quickSortSmallFirst(vector<int>& a, int left, int right) {
     Scope scope;
-// Ghi nhận độ sâu ngay khi hàm được gọi, kể cả đoạn rỗng hoặc một phần tử.
-    maxDepth = max(maxDepth, depth);
     // Chỉ phân hoạch khi đoạn đang xét có ít nhất 2 phần tử.
     while (left < right) {
 
@@ -65,7 +59,7 @@ void quickSortSmallFirst(vector<int>& a, int left, int right,int depth, int& max
         if (leftSize < rightSize) {
 
             // Gọi đệ quy để sắp xếp nhánh nhỏ bên trái.
-            quickSortSmallFirst(a, left, pivotIndex - 1, depth + 1, maxDepth);
+            quickSortSmallFirst(a, left, pivotIndex - 1);
 
             // Vòng lặp tiếp theo sẽ xử lý nhánh lớn bên phải.
             left = pivotIndex + 1;
@@ -74,7 +68,7 @@ void quickSortSmallFirst(vector<int>& a, int left, int right,int depth, int& max
         else {
 
             // Gọi đệ quy để sắp xếp nhánh nhỏ bên phải.
-            quickSortSmallFirst(a, pivotIndex + 1, right, depth + 1, maxDepth);
+            quickSortSmallFirst(a, pivotIndex + 1, right);
 
             // Vòng lặp tiếp theo sẽ xử lý nhánh lớn bên trái.
             right = pivotIndex - 1;
@@ -90,16 +84,20 @@ bool testQuickSortSmallFirst(const vector<int>& data) {
     vector<int> b = data;        // Dành cho bản mở rộng.
     vector<int> expected = data; // Dành cho kết quả đối chiếu.
 
-    // Mỗi thuật toán có biến lưu độ sâu lớn nhất riêng.
-    int maxDepthQS1 = 0;
-    int maxDepthSmallFirst = 0;
+    // Dùng chung bộ đếm Scope cho cả hai phiên bản, không đo depth thủ công.
+    measurement::RestoreCounters restore;
+    auto& counters = measurement::counters;
 
-    // Chạy QS1 gốc, bắt đầu tại tầng 1.
-    quickSort(a, 0, static_cast<int>(a.size()) - 1, 1, maxDepthQS1);
+    counters = {};
+    counters.enabled = true;
+    quickSort(a, 0, last_index(a));
+    int maxDepthQS1 = counters.max_depth;
 
-    // Chạy bản mở rộng trên bản sao đầu vào ban đầu, cũng từ tầng 1.
-    quickSortSmallFirst(b, 0, static_cast<int>(b.size()) - 1,
-                       1, maxDepthSmallFirst);
+    counters = {};
+    counters.enabled = true;
+    quickSortSmallFirst(b, 0, last_index(b));
+    int maxDepthSmallFirst = counters.max_depth;
+    counters.enabled = false;
 
     // Tạo kết quả chuẩn để kiểm tra cả hai thuật toán.
     sort(expected.begin(), expected.end());
@@ -115,8 +113,7 @@ bool testQuickSortSmallFirst(const vector<int>& data) {
 }
 
 void sort_QS1(vector<int>& a, unsigned /*seed*/) {
-    int maxDepth = 0;
-    quickSort(a, 0, last_index(a), 1, maxDepth);
+    quickSort(a, 0, last_index(a));
 }
 
 #ifdef QUICKSORT_STANDALONE_TEST

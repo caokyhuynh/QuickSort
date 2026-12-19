@@ -10,7 +10,7 @@ int partitionQS5(vector<int>& a, int left, int right) {
 
     // Bước 1: Chọn pivot giữa
    // Chọn phần tử giữa làm pivot, tránh tràn số nguyên
-    int pivot = a[left + (right - left) / 2];;
+    int pivot = a[left + (right - left) / 2];
     // Bước 2: Khởi tạo hai con trỏ i và j
     int i = left - 1;
     int j = right + 1;

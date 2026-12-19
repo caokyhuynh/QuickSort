@@ -1,0 +1,9 @@
+Machine: TV2
+CPU: Intel(R) Core(TM) 7 240H (2.50 GHz)
+RAM: 16.0 GB (TotalPhysicalMemory / 1 GiB, reported by Windows)
+OS: Windows 11 Home Single Language 26H2 
+Compiler: g++.exe (Rev4, Built by MSYS2 project) 16.2.0
+C++ standard: C++17
+Build flags: g++ -O2 -std=c++17 -Wl,--stack,268435456
+Benchmark: QS2, QS3, QS6; results/raw_QS2.csv, results/raw_QS3.csv, results/raw_QS6.csv
+Measurement method: shared run() in src/common.h; steady_clock, separate counting and timing runs; QS2 pivot seed = rep

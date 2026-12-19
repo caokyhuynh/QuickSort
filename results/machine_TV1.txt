@@ -1,0 +1,9 @@
+Machine: TV1
+CPU: 12th Gen Intel(R) Core(TM) i5-12500H
+RAM: 15.67 GB (TotalPhysicalMemory / 1 GiB, reported by Windows)
+OS: Microsoft Windows 11 Home Single Language
+Compiler: g++.exe (Rev4, Built by MSYS2 project) 16.2.0
+C++ standard: C++17
+Build flags: g++ -O2 -std=c++17
+Benchmark: QS1, QS4, QS5; results/raw_TV1.csv
+Measurement method: shared run() in src/common.h; steady_clock, separate counting and timing runs

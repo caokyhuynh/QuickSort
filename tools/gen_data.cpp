@@ -7,6 +7,7 @@
 #include <filesystem> // Hỗ trợ thao tác với thư mục và đường dẫn
 // Hỗ trợ xử lý ngoại lệ khi chuyển chuỗi sang số nguyên
 #include <stdexcept>
+#include <system_error>
 
 using namespace std;
 namespace fs = std::filesystem;
@@ -142,6 +143,10 @@ bool write_data_file(
 
     // Đóng file sau khi ghi xong
     outfile.close();
+    if (!outfile) {
+        cerr << "Loi khi ghi file: " << filepath << endl;
+        return false;
+    }
 
     // Trả về true nếu ghi dữ liệu thành công
     return true;
@@ -149,10 +154,16 @@ bool write_data_file(
 
 /////////////
 // Hàm điều phối việc sinh toàn bộ bộ dữ liệu
-void generate_all_data(const string& output_dir, int max_n) {
+bool generate_all_data(const string& output_dir, int max_n) {
 
     // Tạo thư mục lưu dữ liệu nếu thư mục chưa tồn tại
-    fs::create_directories(output_dir);
+    error_code ec;
+    fs::create_directories(output_dir, ec);
+    if (ec) {
+        cerr << "Khong the tao thu muc: " << output_dir
+             << " (" << ec.message() << ")" << endl;
+        return false;
+    }
 
     // Khai báo tên 4 loại dữ liệu
     const vector<string> TYPES = {
@@ -208,7 +219,7 @@ void generate_all_data(const string& output_dir, int max_n) {
 
                     // Dừng chương trình nếu ghi file thất bại
                     cerr << "Loi khi ghi du lieu!" << endl;
-                    return;
+                    return false;
                 }
             }
         }
@@ -216,6 +227,7 @@ void generate_all_data(const string& output_dir, int max_n) {
 
     // Thông báo hoàn thành việc sinh dữ liệu
     cout << "Da sinh xong bo du lieu!" << endl;
+    return true;
 }
 
 /////////
@@ -244,7 +256,12 @@ int main(int argc, char* argv[]) {
         try {
 
             // Chuyển tham số thứ hai thành số nguyên
-            max_n = stoi(argv[2]);
+            string arg = argv[2];
+            size_t used = 0;
+            max_n = stoi(arg, &used);
+            if (used != arg.size()) {
+                throw invalid_argument("max_n");
+            }
 
         } catch (const exception& e) {
 
@@ -266,8 +283,6 @@ int main(int argc, char* argv[]) {
     cout << "Bat dau sinh du lieu..." << endl;
 
     // Gọi hàm điều phối để sinh toàn bộ dữ liệu
-    generate_all_data(output_dir, max_n);
-
-    // Thông báo chương trình kết thúc
-    return 0;
+    // Tra ma 0 chi khi sinh du lieu thanh cong, ma 1 neu that bai.
+    return generate_all_data(output_dir, max_n) ? 0 : 1;
 }
